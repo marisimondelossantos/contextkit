@@ -17,6 +17,6 @@ jobs:
           enable-cache: true
       - run: uv sync
       - run: uv run ruff check src tests
-      - run: uv run --with mypy mypy src
+      - run: uv run mypy src
       - run: uv run pytest -v
       - run: uv run contextkit --embedder hash bench
