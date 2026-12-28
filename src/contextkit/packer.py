@@ -26,7 +26,7 @@ def _truncate_to_tokens(text: str, max_tokens: int) -> str:
         return text
     tokens = _WORD_RE.findall(text)
     if max_tokens <= 1:
-        return tokens[0]
+        return str(tokens[0])
     return " ".join(tokens[: max_tokens - 1]) + " …"
 
 
