@@ -3,6 +3,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
+import contextkit
 from contextkit.bench import format_markdown_table, run_benchmark
 from contextkit.cli import main
 
@@ -28,10 +31,15 @@ def test_benchmark_metrics_and_budget_safety() -> None:
     assert "| `contextkit_packed` |" in table
 
 
-def test_cli_smoke_workflow(tmp_path: Path, capsys: object) -> None:
-    import pytest
+def test_cli_version_flag(capsys: pytest.CaptureFixture[str]) -> None:
+    assert contextkit.__version__ == "0.1.0"
+    with pytest.raises(SystemExit) as exc:
+        main(["--version"])
+    assert exc.value.code == 0
+    assert "contextkit 0.1.0" in capsys.readouterr().out
 
-    assert isinstance(capsys, pytest.CaptureFixture)
+
+def test_cli_smoke_workflow(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     docs_dir = tmp_path / "docs"
     docs_dir.mkdir()
     (docs_dir / "guide.md").write_text(

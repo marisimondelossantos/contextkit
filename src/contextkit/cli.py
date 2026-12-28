@@ -7,6 +7,7 @@ import json
 from collections.abc import Sequence
 from pathlib import Path
 
+from contextkit import __version__
 from contextkit.bench import format_markdown_table, run_benchmark
 from contextkit.embedder import create_embedder
 from contextkit.mcp_server import run_mcp_server
@@ -33,6 +34,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="contextkit",
         description="Token-budgeted hybrid memory & context engineering engine with MCP.",
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"%(prog)s {__version__}",
     )
     parser.add_argument(
         "--db",
