@@ -28,7 +28,7 @@ Requires Python `3.12+` and [`uv`](https://docs.astral.sh/uv/).
 ```bash
 uv sync
 uv run ruff check src tests
-uv run --with mypy mypy src
+uv run mypy src
 uv run pytest -v
 uv run contextkit --embedder fastembed bench
 ```
