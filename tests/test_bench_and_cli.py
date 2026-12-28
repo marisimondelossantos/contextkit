@@ -7,7 +7,7 @@ import pytest
 
 import contextkit
 from contextkit.bench import format_markdown_table, run_benchmark
-from contextkit.cli import main
+from contextkit.cli import _iter_source_files, main
 
 
 def test_benchmark_metrics_and_budget_safety() -> None:
@@ -80,3 +80,53 @@ def test_cli_smoke_workflow(tmp_path: Path, capsys: pytest.CaptureFixture[str]) 
     assert main(["--embedder", "hash", "bench", "--json"]) == 0
     bench_rows = json.loads(capsys.readouterr().out)
     assert len(bench_rows) == 4
+
+
+def test_iter_source_files_edge_cases(tmp_path: Path) -> None:
+    missing = tmp_path / "does-not-exist.md"
+    with pytest.raises(FileNotFoundError, match="Path not found"):
+        _iter_source_files(missing)
+
+    single = tmp_path / "single.md"
+    single.write_text("# Single\nContent.\n", encoding="utf-8")
+    assert _iter_source_files(single) == [single]
+
+
+def test_cli_plain_text_outputs(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    single = tmp_path / "note.md"
+    single.write_text(
+        "# Failover\nCircuit breakers skip open providers and route to fallbacks.\n",
+        encoding="utf-8",
+    )
+    db_path = tmp_path / "plain.db"
+
+    assert main(["--db", str(db_path), "--embedder", "hash", "index", str(single)]) == 0
+    assert "Indexed 1 file(s)" in capsys.readouterr().out
+
+    assert main(["--db", str(db_path), "--embedder", "hash", "search", "failover"]) == 0
+    search_out = capsys.readouterr().out
+    assert "note.md" in search_out
+    assert "Failover" in search_out
+
+    assert (
+        main(
+            [
+                "--db",
+                str(db_path),
+                "--embedder",
+                "hash",
+                "pack",
+                "failover",
+                "--max-tokens",
+                "200",
+            ]
+        )
+        == 0
+    )
+    pack_out = capsys.readouterr().out
+    assert "used_tokens=" in pack_out
+    assert "/200" in pack_out
+
+    assert main(["--embedder", "hash", "bench"]) == 0
+    bench_out = capsys.readouterr().out
+    assert "| `contextkit_packed` |" in bench_out
