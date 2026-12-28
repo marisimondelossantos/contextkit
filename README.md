@@ -1,5 +1,9 @@
 # contextkit
 
+[![CI](https://github.com/marisimondelossantos/contextkit/actions/workflows/ci.yml/badge.svg)](https://github.com/marisimondelossantos/contextkit/actions/workflows/ci.yml)
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
 Token-budgeted hybrid memory and context engineering engine with a native Model Context Protocol (MCP) server.
 
 ## Problem
